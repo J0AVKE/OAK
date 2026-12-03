@@ -39,101 +39,103 @@ pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
             let start = pos;
             while pos < bytes.len() && {bytes[pos].is_ascii_alphanumeric() || bytes[pos] == b'_'}  {
                 pos += 1;
+                
             }
             tokens.push((Token::IDENTIFIER, number[start..pos].to_string()));
             continue;
         }
-        if bytes[pos] as char == '=' {
-            if pos + 1 < bytes.len() && bytes[pos+1] as char == '=' {
-                tokens.push((Token::EQ, "==".to_string()));
-                pos += 2;
-                continue;
-            }
-            else {
-                tokens.push((Token::ASSIGN, b.to_string()));
-                pos += 1;
-                continue;
-            }
-        }
-        else if bytes[pos] as char == '!' {
-            if pos + 1 < bytes.len() && bytes[pos+1] as char == '=' {
-                tokens.push((Token::NEQ, "!=".to_string()));
-                pos += 2;
-                continue;
-            }
-            else {
-                tokens.push((Token::NOT, "!".to_string()));
-                pos += 1;
-                continue;
-            }
-        }
-        else if bytes[pos] as char == '<' {
-            if pos + 1 < bytes.len() && bytes[pos+1] as char == '=' {
-                tokens.push((Token::LTE, "<=".to_string()));
-                pos += 2;
-                continue;
-            }
-            else {
-                tokens.push((Token::LT, "<".to_string()));
-                pos += 1;
-                continue;
-            }
-        }
-        else if bytes[pos] as char == '>' {
-            if pos + 1 < bytes.len() && bytes[pos+1] as char == '=' {
-                tokens.push((Token::GTE, ">=".to_string()));
-                pos += 2;
-                continue;
-            }
-            else {
-                tokens.push((Token::GT, ">".to_string()));
-                pos += 1;
-                continue;
-            }
-        }
-        else if bytes[pos] as char == '&' {
-            if pos + 1 < bytes.len() && bytes[pos+1] as char == '&' {
-                tokens.push((Token::AND, "&&".to_string()));
-                pos += 2;
-                continue;
-            }
-            else {
-                tokens.push((Token::BITWISEAND, "&".to_string()));
-                pos += 1;
-                continue;
-            }
-        }
-        else if bytes[pos] as char == '|' {
-            if pos + 1 < bytes.len() && bytes[pos+1] as char == '|' {
-                tokens.push((Token::OR, "||".to_string()));
-                pos += 2;
-                continue;
-            }
-            else {
-                tokens.push((Token::BITWISEOR, "|".to_string()));
-                pos += 1;
-                continue;
-            }
-        }
-        else {
-            match b {
-                b'+' => tokens.push((Token::PLUS, b.to_string())),
-                b'-' => tokens.push((Token::MINUS, b.to_string())),
-                b'*' => tokens.push((Token::STAR, b.to_string())),
-                b'/' => tokens.push((Token::SLASH, b.to_string())),
-                b'(' => tokens.push((Token::LPAREN, b.to_string())),
-                b')' => tokens.push((Token::RPAREN, b.to_string())),
-                b'{' => tokens.push((Token::LBRACE, b.to_string())),
-                b'}' => tokens.push((Token::RBRACE, b.to_string())),
-                b';' => tokens.push((Token::SEMICOLON, b.to_string())),
-                b',' => tokens.push((Token::COMMA, b.to_string())),
-                _ => {},
-            }
-            pos += 1;
-        }
         
+        match b {
+            b'=' => {
+                if pos + 1 < bytes.len() && bytes[pos+1] == b'=' {
+                    tokens.push((Token::EQ, "==".to_string()));
+                    pos += 2;
+                    continue;
+                }
+                else {
+                    tokens.push((Token::ASSIGN, "=".to_string()));
+                    pos += 1;
+                    continue;
+                }
+            },
 
-        return Err(format!("Unexpected char {} at position {}", b as char, pos));
+            b'!' => {
+                if pos + 1 < bytes.len() && bytes[pos+1] == b'=' {
+                    tokens.push((Token::NEQ, "!=".to_string()));
+                    pos += 2;
+                    continue;
+                }
+                else {
+                    tokens.push((Token::NOT, "!".to_string()));
+                    pos += 1;
+                    continue;
+                }
+            },
+
+            b'<' => {
+                if pos + 1 < bytes.len() && bytes[pos+1] == b'=' {
+                    tokens.push((Token::LTE, "<=".to_string()));
+                    pos += 2;
+                    continue;
+                    }
+                else {
+                    tokens.push((Token::LT, "<".to_string()));
+                    pos += 1;
+                    continue;
+                }
+            },
+            b'>' => {
+                if pos + 1 < bytes.len() && bytes[pos+1] == b'=' {
+                    tokens.push((Token::GTE, ">=".to_string()));
+                    pos += 2;
+                    continue;
+                }
+                else {
+                    tokens.push((Token::GT, ">".to_string()));
+                    pos += 1;
+                    continue;
+                }
+            },
+            b'&' => {
+                if pos + 1 < bytes.len() && bytes[pos+1] == b'&' {
+                    tokens.push((Token::AND, "&&".to_string()));
+                    pos += 2;
+                    continue;
+                }
+                else {
+                    tokens.push((Token::BITWISEAND, "&".to_string()));
+                    pos += 1;
+                    continue;
+                }
+            },
+            b'|' => {
+                if pos + 1 < bytes.len() && bytes[pos+1] == b'|'{
+                    tokens.push((Token::OR, "||".to_string()));
+                    pos += 2;
+                    continue;
+                }
+                else {
+                    tokens.push((Token::BITWISEOR, "|".to_string()));
+                    pos += 1;
+                    continue;
+                }
+            },
+            b'+' => { tokens.push((Token::PLUS, '+'.to_string())); pos += 1; },
+            b'-' => { tokens.push((Token::MINUS, '-'.to_string())); pos += 1; },
+            b'*' => { tokens.push((Token::STAR, '*'.to_string())); pos += 1; },
+            b'/' => { tokens.push((Token::SLASH, '/'.to_string())); pos += 1; },
+            b'(' => { tokens.push((Token::LPAREN, '('.to_string())); pos += 1; },
+            b')' => { tokens.push((Token::RPAREN, ')'.to_string())); pos += 1; },
+            b'{' => { tokens.push((Token::LBRACE, '{'.to_string())); pos += 1; },
+            b'}' => { tokens.push((Token::RBRACE, '}'.to_string())); pos += 1; },
+            b';' => { tokens.push((Token::SEMICOLON, ';'.to_string())); pos += 1; },
+            b',' => { tokens.push((Token::COMMA, ','.to_string())); pos += 1; },
+            _ => {
+                return Err(format!("Unexpected char {} at position {}", b as char, pos));
+            },
+        
+        }
+
     }
 
     println!("{:?}", tokens);
