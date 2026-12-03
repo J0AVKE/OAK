@@ -138,7 +138,6 @@ pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
 
     }
 
-    println!("{:?}", tokens);
     Ok(tokens)
 
 }
