@@ -19,6 +19,7 @@ pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
 
     let mut tokens:Vec<(Token, String)> = Vec::new();
 
+    // This is the line where i check for eaxh word is a token
     while pos < bytes.len() {
         let b = bytes[pos];
 
@@ -27,6 +28,7 @@ pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
             continue;
         }
 
+        // Is b an ascii digit (This b was convverted to the ascii value of the char)
         if b.is_ascii_digit() {
             let start = pos;
             while pos < bytes.len() && bytes[pos].is_ascii_digit() {
@@ -35,6 +37,7 @@ pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
             tokens.push((Token::NUMBER, number[start..pos].to_string()));
             continue;
         }
+        // Is b an ascii alphabetic
         if b.is_ascii_alphabetic() || b == b'_' {
             let start = pos;
             while pos < bytes.len() && {bytes[pos].is_ascii_alphanumeric() || bytes[pos] == b'_'}  {
@@ -44,7 +47,9 @@ pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
             tokens.push((Token::IDENTIFIER, number[start..pos].to_string()));
             continue;
         }
-        
+
+
+        // This is where i check for the single and multiple characters
         match b {
             b'=' => {
                 if pos + 1 < bytes.len() && bytes[pos+1] == b'=' {
