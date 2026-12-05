@@ -10,14 +10,18 @@ pub enum Token {
 
     //multi characters
     EQ, NEQ, LTE,
-    GTE, AND, OR
+    GTE, AND, OR,
+
+    // Keywords
+    VAR
 }
 
-pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
+pub fn lexer(number: &str) -> Result<Vec<Token>, String> {
+    let mut tokens:Vec<Token> = Vec::new();
+    
     let mut pos = 0;
     let bytes = number.as_bytes();
 
-    let mut tokens:Vec<(Token, String)> = Vec::new();
 
     // This is the line where i check for eaxh word is a token
     while pos < bytes.len() {
@@ -30,11 +34,10 @@ pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
 
         // Is b an ascii digit (This b was convverted to the ascii value of the char)
         if b.is_ascii_digit() {
-            let start = pos;
             while pos < bytes.len() && bytes[pos].is_ascii_digit() {
                 pos += 1;
             }
-            tokens.push((Token::NUMBER, number[start..pos].to_string()));
+            tokens.push(Token::NUMBER);
             continue;
         }
         // Is b an ascii alphabetic
@@ -42,9 +45,14 @@ pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
             let start = pos;
             while pos < bytes.len() && {bytes[pos].is_ascii_alphanumeric() || bytes[pos] == b'_'}  {
                 pos += 1;
-                
             }
-            tokens.push((Token::IDENTIFIER, number[start..pos].to_string()));
+            
+            let word = &number[start..pos];
+
+            match word {
+                "var" => tokens.push(Token::VAR),
+                _ => tokens.push(Token::IDENTIFIER),
+            }
             continue;
         }
 
@@ -53,12 +61,12 @@ pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
         match b {
             b'=' => {
                 if pos + 1 < bytes.len() && bytes[pos+1] == b'=' {
-                    tokens.push((Token::EQ, "==".to_string()));
+                    tokens.push(Token::EQ);
                     pos += 2;
                     continue;
                 }
                 else {
-                    tokens.push((Token::ASSIGN, "=".to_string()));
+                    tokens.push(Token::ASSIGN);
                     pos += 1;
                     continue;
                 }
@@ -66,12 +74,12 @@ pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
 
             b'!' => {
                 if pos + 1 < bytes.len() && bytes[pos+1] == b'=' {
-                    tokens.push((Token::NEQ, "!=".to_string()));
+                    tokens.push(Token::NEQ);
                     pos += 2;
                     continue;
                 }
                 else {
-                    tokens.push((Token::NOT, "!".to_string()));
+                    tokens.push(Token::NOT);
                     pos += 1;
                     continue;
                 }
@@ -79,62 +87,62 @@ pub fn lexer(number: &str) -> Result<Vec<(Token, String)>, String> {
 
             b'<' => {
                 if pos + 1 < bytes.len() && bytes[pos+1] == b'=' {
-                    tokens.push((Token::LTE, "<=".to_string()));
+                    tokens.push(Token::LTE);
                     pos += 2;
                     continue;
                     }
                 else {
-                    tokens.push((Token::LT, "<".to_string()));
+                    tokens.push(Token::LT);
                     pos += 1;
                     continue;
                 }
             },
             b'>' => {
                 if pos + 1 < bytes.len() && bytes[pos+1] == b'=' {
-                    tokens.push((Token::GTE, ">=".to_string()));
+                    tokens.push(Token::GTE);
                     pos += 2;
                     continue;
                 }
                 else {
-                    tokens.push((Token::GT, ">".to_string()));
+                    tokens.push(Token::GT);
                     pos += 1;
                     continue;
                 }
             },
             b'&' => {
                 if pos + 1 < bytes.len() && bytes[pos+1] == b'&' {
-                    tokens.push((Token::AND, "&&".to_string()));
+                    tokens.push(Token::AND);
                     pos += 2;
                     continue;
                 }
                 else {
-                    tokens.push((Token::BITWISEAND, "&".to_string()));
+                    tokens.push(Token::BITWISEAND);
                     pos += 1;
                     continue;
                 }
             },
             b'|' => {
                 if pos + 1 < bytes.len() && bytes[pos+1] == b'|'{
-                    tokens.push((Token::OR, "||".to_string()));
+                    tokens.push(Token::OR);
                     pos += 2;
                     continue;
                 }
                 else {
-                    tokens.push((Token::BITWISEOR, "|".to_string()));
+                    tokens.push(Token::BITWISEOR);
                     pos += 1;
                     continue;
                 }
             },
-            b'+' => { tokens.push((Token::PLUS, '+'.to_string())); pos += 1; },
-            b'-' => { tokens.push((Token::MINUS, '-'.to_string())); pos += 1; },
-            b'*' => { tokens.push((Token::STAR, '*'.to_string())); pos += 1; },
-            b'/' => { tokens.push((Token::SLASH, '/'.to_string())); pos += 1; },
-            b'(' => { tokens.push((Token::LPAREN, '('.to_string())); pos += 1; },
-            b')' => { tokens.push((Token::RPAREN, ')'.to_string())); pos += 1; },
-            b'{' => { tokens.push((Token::LBRACE, '{'.to_string())); pos += 1; },
-            b'}' => { tokens.push((Token::RBRACE, '}'.to_string())); pos += 1; },
-            b';' => { tokens.push((Token::SEMICOLON, ';'.to_string())); pos += 1; },
-            b',' => { tokens.push((Token::COMMA, ','.to_string())); pos += 1; },
+            b'+' => { tokens.push(Token::PLUS); pos += 1; },
+            b'-' => { tokens.push(Token::MINUS); pos += 1; },
+            b'*' => { tokens.push(Token::STAR); pos += 1; },
+            b'/' => { tokens.push(Token::SLASH); pos += 1; },
+            b'(' => { tokens.push(Token::LPAREN); pos += 1; },
+            b')' => { tokens.push(Token::RPAREN); pos += 1; },
+            b'{' => { tokens.push(Token::LBRACE); pos += 1; },
+            b'}' => { tokens.push(Token::RBRACE); pos += 1; },
+            b';' => { tokens.push(Token::SEMICOLON); pos += 1; },
+            b',' => { tokens.push(Token::COMMA); pos += 1; },
             _ => {
                 return Err(format!("Unexpected char {} at position {}", b as char, pos));
             },

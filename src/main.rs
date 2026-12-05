@@ -2,5 +2,5 @@ mod lexer;
 use lexer::{ lexer };
 
 fn main() {
-    println!("{:?}", lexer("=="));
+    println!("{:?}", lexer("var x = 10;"));
 }
