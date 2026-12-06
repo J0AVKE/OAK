@@ -17,9 +17,11 @@ impl Parser {
             current_token: first_item
         }
     }
+
     fn current(&self) {
         let _ = format!("{:?} is the current token type", self.current_token);
     }
+
     fn advance(&mut self) {
         if self.current_value+1 < self.tokens.len() {
             self.current_value += 1;
@@ -28,6 +30,18 @@ impl Parser {
         else {
             self.current_token = None;
         }
+    }
+
+    fn check(&self, dtype: Option<Token>) -> bool {
+        return self.current_token != dtype
+    }
+
+    fn expect(& mut self, dtype: Option<Token>) {
+        if !self.check(dtype) {
+            let _ = format!("{:?} is the wrong expected type", self.current_token);
+        }
+        self.advance();
+        let _ = format!("{:?}", self.current_token);
     }
 }
 
