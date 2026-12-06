@@ -1,14 +1,14 @@
 use crate::lexer::Token;
 
 #[derive(Debug)]
-struct Parser {
+pub struct Parser<'a> {
     current_value: usize,
-    tokens: Vec<Token>,
-    current_token: Option<Token>
+    tokens: Vec<(&'a str, Token)>,
+    current_token: Option<(&'a str, Token)>
 }
 
-impl Parser {
-    fn new(tokens: Vec<Token>) -> Self {
+impl<'a> Parser<'a> {
+    pub fn new(tokens: Vec<(&'a str, Token)>) -> Self {
         let first_item = tokens.first().cloned();
 
         Self {
@@ -18,11 +18,11 @@ impl Parser {
         }
     }
 
-    fn current(&self) {
-        let _ = format!("{:?} is the current token type", self.current_token);
+    pub fn current(&self) -> String {
+        format!("{:?} is the current token type", self.current_token)
     }
 
-    fn advance(&mut self) {
+    pub fn advance(&mut self) {
         if self.current_value+1 < self.tokens.len() {
             self.current_value += 1;
             self.current_token = Some(self.tokens[self.current_value].clone());
@@ -32,16 +32,17 @@ impl Parser {
         }
     }
 
-    fn check(&self, dtype: Option<Token>) -> bool {
-        return self.current_token != dtype
+    pub fn check(&self, dtype: Token) -> bool {
+        return self.current_token.as_ref().unwrap().1 == dtype
     }
 
-    fn expect(& mut self, dtype: Option<Token>) {
+    pub fn expect(&mut self, dtype: Token) -> String {
         if !self.check(dtype) {
-            let _ = format!("{:?} is the wrong expected type", self.current_token);
+            return format!("{:?} is the wrong expected type", self.current_token);
         }
+        let value = self.current_token.as_ref().unwrap().0;
         self.advance();
-        let _ = format!("{:?}", self.current_token);
+        format!("{:?}", value)
     }
 }
 

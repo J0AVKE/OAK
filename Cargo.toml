@@ -4,4 +4,4 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-smart-default = "0.7.1"
+# smart-default = "0.7.1"
