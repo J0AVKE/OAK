@@ -32,17 +32,21 @@ impl<'a> Parser<'a> {
         }
     }
 
-    pub fn check(&self, dtype: Token) -> bool {
-        return self.current_token.as_ref().unwrap().1 == dtype
+    pub fn check(&self, dtype: &Token) -> bool {
+        return self.current_token.as_ref().unwrap().1 == *dtype
     }
 
-    pub fn expect(&mut self, dtype: Token) -> String {
-        if !self.check(dtype) {
-            return format!("{:?} is the wrong expected type", self.current_token);
+    pub fn expect(&mut self, dtype: Token) -> &str {
+        if !self.check(&dtype) {
+            panic!("Expected {:?}, found {:?}", dtype, self.current_token.as_ref().unwrap().1);
         }
         let value = self.current_token.as_ref().unwrap().0;
         self.advance();
-        format!("{:?}", value)
+        value
+    }
+    pub fn parse_expr(&mut self) -> usize {
+        let value: usize = self.expect(Token::NUMBER).parse().unwrap();
+        value
     }
 }
 

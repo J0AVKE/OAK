@@ -9,5 +9,10 @@ fn main() {
     println!("{}", parser.current());
     parser.advance();
     println!("{}", parser.current());
-    println!("{}",parser.expect(lexer::Token::IDENTIFIER));
+    parser.advance();
+    println!("{}", parser.current());
+    parser.advance();
+    
+    let value = parser.parse_expr();
+    println!("Value: {}", value);
 }
