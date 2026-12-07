@@ -1,9 +1,19 @@
 use crate::lexer::Token;
 
 #[derive(Debug, Clone)]
+enum Expr {
+    Number(usize),
+    Binary{
+        left: Box<Expr>,
+        operand: Token,
+        right: Box<Expr>
+    }
+}
+
+#[derive(Debug, Clone)]
 pub struct Variable {
     name: String,
-    value: usize
+    value: Expr
 }
 
 #[derive(Debug)]
