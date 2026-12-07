@@ -13,7 +13,10 @@ pub enum Token {
     GTE, AND, OR,
 
     // Keywords
-    VAR
+    VAR,
+
+    // EOF
+    EOF
 }
 
 pub fn lexer(number: &str) -> Result<Vec<(&str, Token)>, String> {
@@ -152,6 +155,8 @@ pub fn lexer(number: &str) -> Result<Vec<(&str, Token)>, String> {
         }
 
     }
+
+    tokens.push(("EOF", Token::EOF));
 
     Ok(tokens)
 

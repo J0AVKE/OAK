@@ -1,5 +1,6 @@
 use crate::lexer::Token;
 
+#[derive(Debug, Clone)]
 pub struct Variable {
     name: String,
     value: usize
@@ -64,5 +65,17 @@ impl<'a> Parser<'a> {
             value: value
         };
         var
+    }
+
+    pub fn parse_statement(&mut self) -> Variable {
+        let decl = self.parse_var_decl();
+        self.expect(Token::SEMICOLON);
+        decl
+    }
+
+    pub fn parse(&mut self) -> Variable {
+        let statement = self.parse_statement();
+        self.expect(Token::EOF);
+        statement
     }
 }

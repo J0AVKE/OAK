@@ -7,5 +7,5 @@ fn main() {
     let tokens = lexer("var x=10;").unwrap();
     let mut parser = Parser::new(tokens);
     println!("{}", parser.current());
-    parser.parse_var_decl();
+    println!("The values : {:#?}", parser.parse());
 }
