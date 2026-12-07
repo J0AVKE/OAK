@@ -73,9 +73,13 @@ impl<'a> Parser<'a> {
         decl
     }
 
-    pub fn parse(&mut self) -> Variable {
-        let statement = self.parse_statement();
+    pub fn parse(&mut self) -> Vec<Variable> {
+        let mut statements = Vec::new();
+        while !self.check(&Token::EOF) {
+            let stmt = self.parse_statement();
+            statements.push(stmt);
+        }
         self.expect(Token::EOF);
-        statement
+        statements
     }
 }
