@@ -1,5 +1,10 @@
 use crate::lexer::Token;
 
+pub struct Variable {
+    name: String,
+    value: usize
+}
+
 #[derive(Debug)]
 pub struct Parser<'a> {
     current_value: usize,
@@ -32,7 +37,7 @@ impl<'a> Parser<'a> {
         }
     }
 
-    pub fn check(&self, dtype: &Token) -> bool {
+    fn check(&self, dtype: &Token) -> bool {
         return self.current_token.as_ref().unwrap().1 == *dtype
     }
 
@@ -48,6 +53,19 @@ impl<'a> Parser<'a> {
         let value: usize = self.expect(Token::NUMBER).parse().unwrap();
         value
     }
+
+    pub fn parse_var_decl(&mut self) -> Variable {
+        self.expect(Token::VAR);
+        let name = self.expect(Token::IDENTIFIER).to_string();
+        self.expect(Token::ASSIGN);
+        let value = self.parse_expr();
+        let var = Variable{
+            name: name,
+            value: value
+        };
+        var
+    }
+
 }
 
 // pub fn expect(dtype: Token, dtype2: &Token) {
