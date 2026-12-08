@@ -1,7 +1,7 @@
-use crate::lexer::Token;
+use crate::{lexer::Token};
 
 #[derive(Debug, Clone)]
-enum Expr {
+pub enum Expr {
     Number(usize),
     Binary{
         left: Box<Expr>,
@@ -34,8 +34,8 @@ impl<'a> Parser<'a> {
         }
     }
 
-    pub fn current(&self) -> String {
-        format!("{:?} is the current token type", self.current_token)
+    pub fn current(&self) -> Token {
+        self.current_token.as_ref().unwrap().1.clone()
     }
 
     pub fn advance(&mut self) {
@@ -60,11 +60,24 @@ impl<'a> Parser<'a> {
         self.advance();
         value
     }
-    pub fn parse_expr(&mut self) -> usize {
+    pub fn parse_expr(&mut self) -> Expr {
         let value: usize = self.expect(Token::NUMBER).parse().unwrap();
-        value
-    }
+        let operand = self.current();
+        if operand == Token::PLUS || operand == Token::MINUS {
+            self.advance();
+            let binary = Expr::Binary{
+                left: Box::new(Expr::Number(value)),
+                operand: operand,
+                right: Box::new(self.parse_expr())
+            };
+            binary
+        }
+        else {
+            let number = Expr::Number(value);
+            return number;
+        }
 
+    }
     pub fn parse_var_decl(&mut self) -> Variable {
         self.expect(Token::VAR);
         let name = self.expect(Token::IDENTIFIER).to_string();
@@ -76,13 +89,13 @@ impl<'a> Parser<'a> {
         };
         var
     }
-
+    
     pub fn parse_statement(&mut self) -> Variable {
         let decl = self.parse_var_decl();
         self.expect(Token::SEMICOLON);
         decl
     }
-
+    
     pub fn parse(&mut self) -> Vec<Variable> {
         let mut statements = Vec::new();
         while !self.check(&Token::EOF) {
@@ -93,3 +106,4 @@ impl<'a> Parser<'a> {
         statements
     }
 }
+
