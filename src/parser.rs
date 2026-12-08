@@ -12,8 +12,8 @@ pub enum Expr {
 
 #[derive(Debug, Clone)]
 pub struct Variable {
-    name: String,
-    value: Expr
+    pub name: String,
+    pub value: Expr
 }
 
 #[derive(Debug)]
@@ -60,6 +60,7 @@ impl<'a> Parser<'a> {
         self.advance();
         value
     }
+
     pub fn parse_expr(&mut self) -> Expr {
         let value: usize = self.expect(Token::NUMBER).parse().unwrap();
         let operand = self.current();
