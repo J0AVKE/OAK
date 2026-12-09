@@ -7,7 +7,8 @@ pub enum Expr {
         left: Box<Expr>,
         operand: Token,
         right: Box<Expr>
-    }
+    },
+    Variable(String)
 }
 
 #[derive(Debug, Clone)]
@@ -62,22 +63,40 @@ impl<'a> Parser<'a> {
     }
 
     pub fn parse_expr(&mut self) -> Expr {
-        let value: usize = self.expect(Token::NUMBER).parse().unwrap();
-        let operand = self.current();
-        if operand == Token::PLUS || operand == Token::MINUS {
-            self.advance();
-            let binary = Expr::Binary{
-                left: Box::new(Expr::Number(value)),
-                operand: operand,
-                right: Box::new(self.parse_expr())
-            };
-            binary
+        if self.check(&Token::NUMBER) {
+            let value: usize = self.expect(Token::NUMBER).parse().unwrap();
+            let number = Expr::Number(value);
+            let operand = self.current();
+            if operand == Token::PLUS || operand == Token::MINUS {
+                self.advance();
+                let binary = Expr::Binary{
+                    left: Box::new(number),
+                    operand: operand,
+                    right: Box::new(self.parse_expr())
+                };
+                return binary;
+            }
+            else {
+                return number;
+            }
         }
         else {
-            let number = Expr::Number(value);
-            return number;
+            let var = self.expect(Token::IDENTIFIER).parse().unwrap();
+            let variable = Expr::Variable(var);
+            let operand = self.current();
+            if operand == Token::PLUS || operand == Token::MINUS {
+                self.advance();
+                let binary = Expr::Binary{
+                    left: Box::new(variable),
+                    operand: operand,
+                    right: Box::new(self.parse_expr())
+                };
+                return binary;
+            }
+            else {
+                return variable;
+            }
         }
-
     }
     pub fn parse_var_decl(&mut self) -> Variable {
         self.expect(Token::VAR);

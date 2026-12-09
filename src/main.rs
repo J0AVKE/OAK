@@ -9,7 +9,7 @@ pub fn eval(expr: &Expr) -> usize {
     match expr {
         Expr::Number(n) => return *n,
         Expr::Binary {
-             left, operand, right 
+            left, operand, right 
             } => {
                 let left_val = eval(left);
                 let right_val = eval(right);
@@ -19,11 +19,16 @@ pub fn eval(expr: &Expr) -> usize {
                     _ => panic!("This is unknown operand used")
                 }
             },
+        Expr::Variable(str) => {
+            match str {
+                _ => panic!("Undefined")
+            }
+        }
     }
 }
 
 fn main() {
-    let tokens = lexer("var x = 10 + 20 + 30;").unwrap();
+    let tokens = lexer("var y = 20; var x = y + 30;").unwrap();
     let mut parser = Parser::new(tokens);
     println!("{:#?}", parser.current());
     let expr = parser.parse();
