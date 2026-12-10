@@ -7,6 +7,7 @@ pub enum Token {
     LBRACE, RBRACE, SEMICOLON,
     COMMA, LT, GT,
     BITWISEAND, BITWISEOR, NOT,
+    FALSE, TRUE,
 
     //multi characters
     EQ, NEQ, LTE,
@@ -52,10 +53,14 @@ pub fn lexer(number: &str) -> Result<Vec<(&str, Token)>, String> {
                 pos += 1;
             }
             
+            // from the start of the letter after a space to the end of the word.
             let word = &number[start..pos];
 
+            // Am checking for a specific keyword.
             match word {
                 "var" => tokens.push(("var", Token::VAR)),
+                "false" => tokens.push(("false", Token::FALSE)),
+                "true" => tokens.push(("true", Token::TRUE)),
                 _ => tokens.push((word, Token::IDENTIFIER)),
             }
             continue;
@@ -156,6 +161,7 @@ pub fn lexer(number: &str) -> Result<Vec<(&str, Token)>, String> {
 
     }
 
+    // Then i append/push all the wordings i found into the tokens vector
     tokens.push(("EOF", Token::EOF));
 
     Ok(tokens)

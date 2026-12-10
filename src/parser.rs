@@ -1,5 +1,11 @@
 use crate::{lexer::Token};
 
+#[derive(Debug, Clone, PartialEq)]
+pub enum Value {
+    Number(usize),
+    Boolean(bool)
+}
+
 #[derive(Debug, Clone)]
 pub enum Expr {
     Number(usize),
@@ -8,7 +14,13 @@ pub enum Expr {
         operand: Token,
         right: Box<Expr>
     },
-    Variable(String)
+    Variable(String),
+    Boolean(bool),
+    Comparison{
+        left: Box<Expr>,
+        operand: Token,
+        right: Box<Expr>
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -35,10 +47,12 @@ impl<'a> Parser<'a> {
         }
     }
 
+    // this checks for the current token
     pub fn current(&self) -> Token {
         self.current_token.as_ref().unwrap().1.clone()
     }
 
+    // Moves the pointer to the current token
     pub fn advance(&mut self) {
         if self.current_value+1 < self.tokens.len() {
             self.current_value += 1;
@@ -49,10 +63,12 @@ impl<'a> Parser<'a> {
         }
     }
 
+    // This checks for if the current token is the expected token
     fn check(&self, dtype: &Token) -> bool {
         return self.current_token.as_ref().unwrap().1 == *dtype
     }
 
+    // This uses the check method to validate the token
     pub fn expect(&mut self, dtype: Token) -> &str {
         if !self.check(&dtype) {
             panic!("Expected {:?}, found {:?}", dtype, self.current_token.as_ref().unwrap().1);
@@ -62,6 +78,7 @@ impl<'a> Parser<'a> {
         value
     }
 
+    // This is the parser for my expressions
     pub fn parse_expr(&mut self) -> Expr {
         if self.check(&Token::NUMBER) {
             let value: usize = self.expect(Token::NUMBER).parse().unwrap();
@@ -76,8 +93,51 @@ impl<'a> Parser<'a> {
                 };
                 return binary;
             }
+            else if operand == Token::LT || operand == Token::GT || operand == Token::EQ {
+                self.advance();
+                let binary = Expr::Comparison{
+                    left: Box::new(number),
+                    operand: operand,
+                    right: Box::new(self.parse_expr())
+                };
+                return binary;
+            }
             else {
                 return number;
+            }
+        }
+        else if self.check(&Token::TRUE) {
+            let var = self.expect(Token::TRUE);
+            let boolean = Expr::Boolean(true);
+            let operand = self.current();
+            if operand == Token::EQ {
+                self.advance();
+                let binary = Expr::Comparison{
+                    left: Box::new(boolean),
+                    operand: operand,
+                    right: Box::new(self.parse_expr())
+                };
+                return binary;
+            }
+            else {
+                Expr::Boolean(true)
+            }
+        }
+        else if self.check(&Token::FALSE) {
+            let var = self.expect(Token::FALSE);
+            let boolean = Expr::Boolean(false);
+            let operand = self.current();
+            if operand == Token::EQ {
+                self.advance();
+                let binary = Expr::Comparison{
+                    left: Box::new(boolean),
+                    operand: operand,
+                    right: Box::new(self.parse_expr())
+                };
+                return binary;
+            }
+            else {
+                Expr::Boolean(false)
             }
         }
         else {
@@ -93,11 +153,21 @@ impl<'a> Parser<'a> {
                 };
                 return binary;
             }
+            else if operand == Token::LT || operand == Token::GT || operand == Token::EQ {
+                self.advance();
+                let binary = Expr::Comparison{
+                    left: Box::new(variable),
+                    operand: operand,
+                    right: Box::new(self.parse_expr())
+                };
+                return binary;
+            }
             else {
                 return variable;
             }
         }
     }
+
     pub fn parse_var_decl(&mut self) -> Variable {
         self.expect(Token::VAR);
         let name = self.expect(Token::IDENTIFIER).to_string();
