@@ -29,6 +29,14 @@ pub struct Variable {
     pub value: Expr
 }
 
+pub enum Statement {
+    VarDecl(Variable),
+    If {
+        condition: Expr,
+        body: Vec<Statement>
+    }
+}
+
 #[derive(Debug)]
 pub struct Parser<'a> {
     current_value: usize,
@@ -107,11 +115,10 @@ impl<'a> Parser<'a> {
             }
         }
         else if self.check(&Token::TRUE) {
-            let var = self.expect(Token::TRUE);
             let boolean = Expr::Boolean(true);
             let operand = self.current();
+            self.advance();
             if operand == Token::EQ {
-                self.advance();
                 let binary = Expr::Comparison{
                     left: Box::new(boolean),
                     operand: operand,
@@ -124,11 +131,10 @@ impl<'a> Parser<'a> {
             }
         }
         else if self.check(&Token::FALSE) {
-            let var = self.expect(Token::FALSE);
             let boolean = Expr::Boolean(false);
             let operand = self.current();
+            self.advance();
             if operand == Token::EQ {
-                self.advance();
                 let binary = Expr::Comparison{
                     left: Box::new(boolean),
                     operand: operand,
@@ -179,14 +185,37 @@ impl<'a> Parser<'a> {
         };
         var
     }
-    
-    pub fn parse_statement(&mut self) -> Variable {
-        let decl = self.parse_var_decl();
-        self.expect(Token::SEMICOLON);
-        decl
+
+    pub fn parse_block(&mut self) -> Vec<Statement> {
+        let mut statement = Vec::new();
+        while self.current_token.as_ref().unwrap().1 != Token::RBRACE {
+            statement.push(self.parse_statement());
+        }
+        statement
     }
     
-    pub fn parse(&mut self) -> Vec<Variable> {
+    pub fn parse_statement(&mut self) -> Statement {
+        if self.current_token.as_ref().unwrap().1 == Token::VAR {
+            let decl = self.parse_var_decl();
+            self.expect(Token::SEMICOLON);
+            Statement::VarDecl(decl)
+        }
+        else if self.current_token.as_ref().unwrap().1 == Token::IF {
+            self.expect(Token::IF);
+            self.expect(Token::LPAREN);
+            let condition = self.parse_expr();
+            self.expect(Token::RPAREN);
+            self.expect(Token::LBRACE);
+            let body = self.parse_block();
+            self.expect(Token::RBRACE);
+            Statement::If { condition , body }
+        }
+        else {
+            panic!("This is not the expeted token");
+        }
+    }
+    
+    pub fn parse(&mut self) -> Vec<Statement> {
         let mut statements = Vec::new();
         while !self.check(&Token::EOF) {
             let stmt = self.parse_statement();

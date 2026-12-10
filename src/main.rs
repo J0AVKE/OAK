@@ -1,11 +1,10 @@
-use core::panic;
-use::std::collections::HashMap;
+    use::std::collections::HashMap;
 mod lexer;
 mod parser;
 use lexer::lexer;
 use parser::{ Parser, Expr, Value };
 
-use crate::{lexer::Token, parser::Variable};
+use crate::{lexer::Token, parser::{Statement}};
 
 pub fn eval(expr: &Expr, env: &HashMap<String, Value>) -> Value {
     match expr {
@@ -74,14 +73,26 @@ pub fn eval(expr: &Expr, env: &HashMap<String, Value>) -> Value {
     }
 }
 
-fn eval_statement(binary: Variable, env: &mut HashMap<String, Value>) {
-    let result = eval(&binary.value, env);
-    env.insert(binary.name, result);
+fn eval_statement(binary: Statement, env: &mut HashMap<String, Value>) {
+    match binary {
+        Statement::VarDecl(binary) => {
+            let result = eval(&binary.value, env);
+            env.insert(binary.name, result);
+        },
+        Statement::If { condition, body } => {
+            let condiitions = eval(&condition,  env);
+            if condiitions == Value::Boolean(true) {
+                for expresion in body {
+                    eval_statement(expresion, env);
+                }
+            }
+        }
+    }
 }
 
 fn main() {
     let mut env = HashMap::new();
-    let tokens = lexer("var y = true < true;").unwrap();
+    let tokens = lexer("if (true) { var x = 10; }").unwrap();
     let mut parser = Parser::new(tokens);
     println!("{:#?}", parser.current());
     let exprs = parser.parse();
