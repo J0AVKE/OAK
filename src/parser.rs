@@ -1,4 +1,6 @@
-use crate::{lexer::Token};
+use std::vec;
+
+use crate::lexer::Token::{self, ASSIGN};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
@@ -20,6 +22,10 @@ pub enum Expr {
         left: Box<Expr>,
         operand: Token,
         right: Box<Expr>
+    },
+    Assign{
+        target: String,
+        value: Box<Expr>
     }
 }
 
@@ -29,12 +35,19 @@ pub struct Variable {
     pub value: Expr
 }
 
+#[derive(Debug, Clone)]
 pub enum Statement {
     VarDecl(Variable),
     If {
         condition: Expr,
         body: Vec<Statement>
-    }
+    },
+    While {
+        condition: Expr,
+        body: Vec<Statement>
+    },
+    Block(Vec<Statement>),
+    Expression(Expr)
 }
 
 #[derive(Debug)]
@@ -88,7 +101,18 @@ impl<'a> Parser<'a> {
 
     // This is the parser for my expressions
     pub fn parse_expr(&mut self) -> Expr {
-        if self.check(&Token::NUMBER) {
+        if self.check(&Token::IDENTIFIER) {
+            let target = self.expect(Token::IDENTIFIER).clone();
+            if matches! {
+                self.expect(Token::ASSIGN);
+                let value = self.parse_expr();
+                Expr::Assign { target: target.to_string(), value: Box::new(value) }
+            }
+            else {
+                Expr::Variable(target.to_string())
+            }
+        }
+        else if self.check(&Token::NUMBER) {
             let value: usize = self.expect(Token::NUMBER).parse().unwrap();
             let number = Expr::Number(value);
             let operand = self.current();
@@ -209,6 +233,35 @@ impl<'a> Parser<'a> {
             let body = self.parse_block();
             self.expect(Token::RBRACE);
             Statement::If { condition , body }
+        }
+        else if self.current_token.as_ref().unwrap().1 == Token::WHILE {
+            self.expect(Token::WHILE);
+            self.expect(Token::LPAREN);
+            let condition = self.parse_expr();
+            self.expect(Token::RPAREN);
+            self.expect(Token::LBRACE);
+            let body = self.parse_block();
+            self.expect(Token::RBRACE);
+            Statement::While { condition , body }
+        }
+        else if self.current_token.as_ref().unwrap().1 == Token::FOR {
+            self.expect(Token::FOR);
+            self.expect(Token::LPAREN);
+            let intitialization= self.parse_var_decl();
+            self.expect(Token::SEMICOLON);
+            let condition = self.parse_expr();
+            self.expect(Token::SEMICOLON);
+            let increment = self.parse_expr();
+            self.expect(Token::RPAREN);
+            self.expect(Token::LBRACE);
+            let mut body = self.parse_block();
+            self.expect(Token::RBRACE);
+            body.push(Statement::Expression(increment));
+
+            let init = Statement::VarDecl(intitialization);
+            let whileloop = Statement::While { condition , body };
+            let vec_statements = vec![init, whileloop];
+            Statement::Block(vec_statements)
         }
         else {
             panic!("This is not the expeted token");

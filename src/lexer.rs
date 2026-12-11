@@ -14,7 +14,8 @@ pub enum Token {
     GTE, AND, OR,
 
     // Keywords
-    VAR, IF,
+    VAR, IF, WHILE,
+    FOR,
 
     // EOF
     EOF
@@ -62,6 +63,8 @@ pub fn lexer(number: &str) -> Result<Vec<(&str, Token)>, String> {
                 "false" => tokens.push(("false", Token::FALSE)),
                 "true" => tokens.push(("true", Token::TRUE)),
                 "if" => tokens.push(("if", Token::IF)),
+                "while" => tokens.push(("while",Token::WHILE)),
+                "for" => tokens.push(("for",Token::FOR)),
                 _ => tokens.push((word, Token::IDENTIFIER)),
             }
             continue;

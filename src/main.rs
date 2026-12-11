@@ -82,17 +82,36 @@ fn eval_statement(binary: Statement, env: &mut HashMap<String, Value>) {
         Statement::If { condition, body } => {
             let condiitions = eval(&condition,  env);
             if condiitions == Value::Boolean(true) {
-                for expresion in body {
-                    eval_statement(expresion, env);
+                for stmt in body {
+                    eval_statement(stmt , env);
                 }
             }
+        },
+        Statement::While { condition, body } => {
+            let mut conditions = eval(&condition, env);
+
+            while conditions == Value::Boolean(true) {
+                for stmt in body.iter().clone() {
+                    eval_statement(stmt.clone(), env);
+
+                    conditions = eval(&condition, env);
+                }
+            }
+        },
+        Statement::Block(stmts) => {
+            for stmt in stmts {
+                eval_statement(stmt, env);
+            }
+        },
+        Statement::Expression(expr) => {
+            eval(&expr, env);
         }
     }
 }
 
 fn main() {
     let mut env = HashMap::new();
-    let tokens = lexer("if (true) { var x = 10; }").unwrap();
+    let tokens = lexer("for (var x = 0; x < 3; x + 1) { var y = x + 1; }").unwrap();
     let mut parser = Parser::new(tokens);
     println!("{:#?}", parser.current());
     let exprs = parser.parse();
