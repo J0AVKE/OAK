@@ -1,6 +1,6 @@
 use std::vec;
 
-use crate::lexer::Token::{self, ASSIGN};
+use crate::lexer::Token::{self, ASSIGN, SEMICOLON};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
@@ -102,13 +102,34 @@ impl<'a> Parser<'a> {
     // This is the parser for my expressions
     pub fn parse_expr(&mut self) -> Expr {
         if self.check(&Token::IDENTIFIER) {
-            let target = self.expect(Token::IDENTIFIER).clone();
-            if matches! {
+            let target = self.expect(Token::IDENTIFIER).to_string();
+            let assign = matches!(self.current_token.as_ref(), Some((_, Token::ASSIGN)));
+            if assign {
                 self.expect(Token::ASSIGN);
                 let value = self.parse_expr();
                 Expr::Assign { target: target.to_string(), value: Box::new(value) }
             }
             else {
+                let number = Expr::Variable(target.to_string());
+                let operand = self.current();
+                if operand == Token::PLUS || operand == Token::MINUS {
+                    self.advance();
+                    let binary = Expr::Binary{
+                        left: Box::new(number),
+                        operand: operand,
+                        right: Box::new(self.parse_expr())
+                    };
+                    return binary;
+                }
+                else if operand == Token::LT || operand == Token::GT || operand == Token::EQ {
+                    self.advance();
+                    let binary = Expr::Comparison{
+                        left: Box::new(number),
+                        operand: operand,
+                        right: Box::new(self.parse_expr())
+                    };
+                    return binary;
+                }
                 Expr::Variable(target.to_string())
             }
         }
@@ -224,6 +245,11 @@ impl<'a> Parser<'a> {
             self.expect(Token::SEMICOLON);
             Statement::VarDecl(decl)
         }
+        else if self.current_token.as_ref().unwrap().1 == Token::IDENTIFIER {
+            let value = self.parse_expr();
+            self.expect(Token::SEMICOLON);
+            Statement::Expression(value)
+        }
         else if self.current_token.as_ref().unwrap().1 == Token::IF {
             self.expect(Token::IF);
             self.expect(Token::LPAREN);
@@ -264,7 +290,7 @@ impl<'a> Parser<'a> {
             Statement::Block(vec_statements)
         }
         else {
-            panic!("This is not the expeted token");
+            panic!("This is not the expeted token, {}", self.current_token.as_ref().unwrap().0);
         }
     }
     

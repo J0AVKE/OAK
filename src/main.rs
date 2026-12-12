@@ -6,14 +6,14 @@ use parser::{ Parser, Expr, Value };
 
 use crate::{lexer::Token, parser::{Statement}};
 
-pub fn eval(expr: &Expr, env: &HashMap<String, Value>) -> Value {
+pub fn eval(expr: &Expr, env: &mut HashMap<String, Value>) -> Value {
     match expr {
         Expr::Number(n) => return Value::Number(*n),
         Expr::Binary {
             left, operand, right 
             } => {
-                let left_val = eval(left, &env);
-                let right_val = eval(right, &env);
+                let left_val = eval(left, env);
+                let right_val = eval(right, env);
 
                 let l_val = match left_val {
                     Value::Number(l) => l,
@@ -34,8 +34,8 @@ pub fn eval(expr: &Expr, env: &HashMap<String, Value>) -> Value {
         Expr::Comparison {
             left, operand, right 
             } => {
-                let left_val = eval(left, &env);
-                let right_val = eval(right, &env);
+                let left_val = eval(left, env);
+                let right_val = eval(right, env);
 
                 let l_val = match left_val {
                     Value::Number(l) => l,
@@ -70,6 +70,11 @@ pub fn eval(expr: &Expr, env: &HashMap<String, Value>) -> Value {
                     _ => panic!("This is unknown operand used")
                 }
             },
+            Expr::Assign { target, value } => {
+                let new_val = eval(value, env);
+                env.insert(target.to_string().clone(), new_val.clone());
+                new_val
+            }
     }
 }
 
@@ -111,7 +116,8 @@ fn eval_statement(binary: Statement, env: &mut HashMap<String, Value>) {
 
 fn main() {
     let mut env = HashMap::new();
-    let tokens = lexer("for (var x = 0; x < 3; x + 1) { var y = x + 1; }").unwrap();
+    // for (var x = 0; x < 3; x + 1) { var y = x + 1; }
+    let tokens = lexer("for (var x = 0; x < 3; x = x + 1) { var y = x + 1; }").unwrap();
     let mut parser = Parser::new(tokens);
     println!("{:#?}", parser.current());
     let exprs = parser.parse();
